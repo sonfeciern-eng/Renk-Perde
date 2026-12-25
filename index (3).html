@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Perde & Renk" />
+  <title>Perde &amp; Renk – Türk Müziği Kulak Eğitimi &amp; Akort</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #0b1020;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top) + 12px);
+      padding-bottom: calc(var(--safe-bottom) + 20px);
+      padding-left: 16px;
+      padding-right: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .note-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 106px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: left;
+      width: 100%;
+    }
+
+    .note-card:active {
+      transform: scale(0.96);
+      filter: brightness(1.08);
+    }
+
+    .menu-card {
+      border-radius: 22px;
+      padding: 22px 20px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+      width: 100%;
+      text-align: left;
+    }
+
+    .menu-card:active {
+      transform: scale(0.98);
+    }
+
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .inst-chip {
+      white-space: nowrap;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.15s ease;
+    }
+
+    .inst-chip.active {
+      background: #10b981;
+      color: #052e16;
+      border-color: #34d399;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .string-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .string-btn:active {
+      transform: scale(0.96);
+    }
+
+    .headstock-stage {
+      position: relative;
+      border-radius: 24px;
+      padding: 18px 10px 14px;
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      background-color: #161028;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+
+    .headstock-layout {
+      display: grid;
+      grid-template-columns: 68px 1fr 68px;
+      align-items: center;
+      gap: 6px;
+      min-height: 230px;
+    }
+
+    .peg-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      z-index: 2;
+    }
+
+    .peg-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .peg-btn:active {
+      transform: scale(0.93);
+    }
+
+    .peg-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 0 18px rgba(255, 255, 255, 0.45);
+      transform: scale(1.08);
+    }
+
+    .peg-btn.matched {
+      border-color: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.4), 0 0 22px rgba(52, 211, 153, 0.55);
+      transform: scale(1.08);
+    }
+
+    .headstock-svg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .headstock-svg-wrap svg {
+      width: 100%;
+      max-width: 175px;
+      height: 220px;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+    }
+
+    .kanun-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 8px 4px;
+    }
+
+    .string-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+      transform: scale(1.03);
+    }
+
+    .tuner-gauge {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 28%, #10b981 46%, #10b981 54%, #f59e0b 72%, #ef4444 100%);
+      opacity: 0.9;
+      overflow: visible;
+    }
+
+    .tuner-center-line {
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      bottom: -6px;
+      width: 3px;
+      transform: translateX(-50%);
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    .tuner-needle {
+      position: absolute;
+      top: -10px;
+      width: 8px;
+      height: 38px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+      transform: translateX(-50%);
+      transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      left: 50%;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ==================== ANA MENÜ ==================== -->
+    <section id="view-home" class="view active">
+      <header class="pt-4 pb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-xs font-semibold mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Perde &amp; Renk
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white">Hoş Geldin</h1>
+        <p class="text-slate-400 text-sm mt-1">Çalışmak istediğin bölümü seç</p>
+      </header>
+
+      <div class="space-y-4 mt-2">
+        <!-- Kulak Eğitimi Kartı -->
+        <button onclick="openView('view-ear-grid')" class="menu-card hover:border-orange-400/50">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/25 shrink-0">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Kulak Eğitimi</h2>
+                <p class="text-slate-400 text-sm mt-0.5">14 perde, koma sesleri ve renk hafızası</p>
+              </div>
+            </div>
+            <svg class="w-6 h-6 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Akort Cihazı Kartı -->
+        <button onclick="openView('view-tuner')" class="menu-card hover:border-emerald-400/50">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364 6.364l-2.121-2.121M7.757 7.757L5.636 5.636m12.728 0l-2.121 2.121M7.757 16.243l-2.121 2.121"/>
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Akort Cihazı</h2>
+                <p class="text-slate-400 text-sm mt-0.5">Gitar, Bağlama, Ud, Kanun, Keman ve fazlası</p>
+              </div>
+            </div>
+            <svg class="w-6 h-6 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== KULAK EĞİTİMİ (14 PERDE) ==================== -->
+    <section id="view-ear-grid" class="view">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <button onclick="openView('view-home')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/70 text-slate-200 text-sm font-semibold active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Ana Menü
+        </button>
+
+        <button id="ear-timbre-btn" onclick="cycleTimbre()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-800/90 border border-slate-700/80 text-sm font-semibold text-white active:scale-95 transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="ear-timbre-label">Bağlama</span>
+        </button>
+      </div>
+
+      <div class="mb-4">
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Perde &amp; Renk</h1>
+        <p class="text-slate-400 text-sm">Türk Müziği Kulak Eğitimi (14 Perde)</p>
+      </div>
+
+      <div id="notes-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
+    </section>
+
+    <!-- ==================== PERDE OYNATICI ==================== -->
+    <section id="view-player" class="view">
+      <div id="player-bg" class="rounded-3xl p-5 min-h-[82dvh] flex flex-col justify-between shadow-2xl border border-white/15 transition-colors duration-300">
+        <!-- Üst Bar -->
+        <div class="flex items-center justify-between">
+          <button onclick="backToEarGrid()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-black/25 backdrop-blur text-white text-sm font-semibold active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Perdeler
+          </button>
+
+          <button onclick="cycleTimbre()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/25 backdrop-blur text-white text-sm font-semibold active:scale-95 transition">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="player-timbre-label">Bağlama</span>
+          </button>
+        </div>
+
+        <!-- Orta Nota Bilgisi -->
+        <div class="text-center my-6">
+          <div id="player-octave-tag" class="inline-block px-3 py-1 rounded-full bg-black/20 text-white/90 text-xs font-semibold mb-2">Oktav 3</div>
+          <div id="player-color-name" class="text-xs uppercase tracking-[0.22em] text-white/80 font-bold mb-1">TURUNCU</div>
+          <h2 id="player-note-tr" class="text-6xl font-black tracking-tight text-white drop-shadow">Do3</h2>
+          <div id="player-note-en" class="text-xl font-bold text-white/85 mt-1">C3</div>
+          <div id="player-freq" class="text-sm font-mono text-white/80 mt-2">130.8 Hz</div>
+        </div>
+
+        <!-- Oynat / Durdur ve Kontroller -->
+        <div class="space-y-5">
+          <div class="flex flex-col items-center">
+            <button id="play-toggle-btn" onclick="toggleDrone()" class="w-20 h-20 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-xl active:scale-95 transition">
+              <svg id="play-icon" class="w-9 h-9 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <svg id="stop-icon" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h12v12H6z"/>
+              </svg>
+            </button>
+            <div id="player-status" class="text-xs font-semibold text-white/85 mt-3">Kesintisiz Akış • 1.5 sn</div>
+          </div>
+
+          <!-- Oktav + Rastgele -->
+          <div class="flex items-center justify-between gap-2 bg-black/20 backdrop-blur rounded-2xl p-2">
+            <div class="flex gap-1.5 flex-1">
+              <button onclick="setOctave(2)" data-oct="2" class="oct-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white/10 text-white/80">C2</button>
+              <button onclick="setOctave(3)" data-oct="3" class="oct-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white text-slate-900">C3</button>
+              <button onclick="setOctave(4)" data-oct="4" class="oct-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white/10 text-white/80">C4</button>
+            </div>
+            <button onclick="randomNote()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+              </svg>
+              Rastgele
+            </button>
+          </div>
+
+          <!-- Geçiş Süresi Slider -->
+          <div class="bg-black/20 backdrop-blur rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-white/90 mb-2">
+              <span>Geçiş Süresi (Kaydır)</span>
+              <span id="interval-val" class="font-mono">1.5 sn</span>
+            </div>
+            <input id="interval-slider" type="range" min="1.5" max="2.5" step="0.1" value="1.5" oninput="updateInterval(this.value)" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AKORT CİHAZI ==================== -->
+    <section id="view-tuner" class="view">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <button onclick="leaveTuner()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/70 text-slate-200 text-sm font-semibold active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Ana Menü
+        </button>
+
+        <button id="tuner-mic-btn" onclick="toggleTunerMic()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/25 active:scale-95 transition">
+          <span id="tuner-mic-dot" class="w-2.5 h-2.5 rounded-full bg-slate-950/60"></span>
+          <span id="tuner-mic-label">Başlat</span>
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Akort Cihazı</h1>
+        <p class="text-slate-400 text-sm">Enstrümanını seç ve mikrofonla akort et</p>
+      </div>
+
+      <!-- Enstrüman Seçici -->
+      <div id="instrument-chips" class="chip-scroll mb-4"></div>
+
+      <!-- Ana Gösterge Kartı -->
+      <div class="rounded-3xl border border-purple-400/30 p-5 shadow-2xl mb-4" style="background: linear-gradient(145deg, #2e1065 0%, #3b0764 52%, #1e1b4b 100%);">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
+          <span id="tuner-inst-name">Gitar</span>
+          <span id="tuner-status-badge" class="px-2.5 py-0.5 rounded-full bg-white/10 text-purple-100">Bekliyor</span>
+        </div>
+
+        <div class="text-center my-3">
+          <div id="tuner-detected-note" class="text-6xl font-black tracking-tight text-white">—</div>
+          <div id="tuner-detected-tr" class="text-base font-bold text-slate-400 mt-0.5">Tel seç veya çal</div>
+          <div class="flex items-center justify-center gap-4 mt-2 text-sm font-mono text-slate-300">
+            <span id="tuner-freq">0.0 Hz</span>
+            <span class="text-slate-600">|</span>
+            <span id="tuner-cents">0 cent</span>
+          </div>
+        </div>
+
+        <!-- İbre -->
+        <div class="mt-6 mb-2 px-2">
+          <div class="tuner-gauge">
+            <div class="tuner-center-line"></div>
+            <div id="tuner-needle" class="tuner-needle"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-bold text-slate-400 mt-3">
+            <span>Pes (-50)</span>
+            <span class="text-emerald-400">Tam</span>
+            <span>Tiz (+50)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GuitarTuna Tarzı Enstrüman Başlığı / Tel Referansı -->
+      <div class="headstock-stage">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-200/80" id="strings-heading">Enstrüman Görünümü</span>
+          <span class="text-[11px] font-semibold text-purple-200/70" id="tuner-target-label">Otomatik</span>
+        </div>
+        <div id="headstock-container"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ==================== 14 PERDE (RENK & FREKANS) ====================
+    // C3 referans oktavı; 53-TET koma oranları
+    const NOTES_14 = [
+      { id: 'C',   tr: 'Do',        en: 'C',   colorName: 'TURUNCU',      bg: '#f97316', text: '#ffffff', freq3: 130.81 },
+      { id: 'C#',  tr: 'Do# / Re♭', en: 'C#',  colorName: 'KOBALT MAVİ',  bg: '#1d4ed8', text: '#ffffff', freq3: 138.59 },
+      { id: 'D',   tr: 'Re',        en: 'D',   colorName: 'ALTIN SARISI', bg: '#eab308', text: '#111827', freq3: 146.83 },
+      { id: 'D#',  tr: 'Re# / Mi♭', en: 'D#',  colorName: 'FUŞYA',        bg: '#d946ef', text: '#ffffff', freq3: 155.56 },
+      { id: 'E',   tr: 'Mi',        en: 'E',   colorName: 'ORMAN YEŞİLİ', bg: '#15803d', text: '#ffffff', freq3: 164.81 },
+      { id: 'F',   tr: 'Fa',        en: 'F',   colorName: 'KIZIL KIRMIZI',bg: '#b91c1c', text: '#ffffff', freq3: 174.61 },
+      { id: 'F#',  tr: 'Fa# / Sol♭',en: 'F#',  colorName: 'TURKUAZ',      bg: '#06b6d4', text: '#0f172a', freq3: 185.00 },
+      { id: 'F#3', tr: 'Fa#3 Koma', en: 'F#3', colorName: 'TOPRAK KAHVE', bg: '#92400e', text: '#ffffff', freq3: 180.72 },
+      { id: 'G',   tr: 'Sol',       en: 'G',   colorName: 'KRALİYET MORU',bg: '#7e22ce', text: '#ffffff', freq3: 196.00 },
+      { id: 'G#',  tr: 'Sol# / La♭',en: 'G#',  colorName: 'LİMON YEŞİLİ', bg: '#84cc16', text: '#0f172a', freq3: 207.65 },
+      { id: 'A',   tr: 'La',        en: 'A',   colorName: 'KOYU BORDO',   bg: '#881337', text: '#ffffff', freq3: 220.00 },
+      { id: 'Bb',  tr: 'Si♭',       en: 'Bb',  colorName: 'GÜMÜŞ GRİ',    bg: '#94a3b8', text: '#0f172a', freq3: 233.08 },
+      { id: 'Bb2', tr: 'Si♭2 Koma', en: 'Bb2', colorName: 'MERCAN PEMBE', bg: '#fb7185', text: '#0f172a', freq3: 240.30 },
+      { id: 'B',   tr: 'Si',        en: 'B',   colorName: 'ANTRASİT',     bg: '#334155', text: '#ffffff', freq3: 246.94 }
+    ];
+
+    const TIMBRES = ['Bağlama', 'Gitar', 'Piyano'];
+    let timbreIndex = 0;
+    let currentNote = NOTES_14[0];
+    let currentOctave = 3;
+    let crossfadeSec = 1.5;
+    let isPlaying = false;
+    let droneTimer = null;
+
+    // ==================== SES MOTORU (WEB AUDIO) ====================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function getFreqForOctave(note, oct) {
+      return note.freq3 * Math.pow(2, oct - 3);
+    }
+
+    function playPluck(freq, duration = 2.0, timbre = TIMBRES[timbreIndex]) {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.32, now + 0.018);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      master.connect(ctx.destination);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.connect(master);
+
+      if (timbre === 'Bağlama') {
+        // Parlak, metalik çift tel tınısı
+        filter.frequency.setValueAtTime(Math.min(freq * 9, 4800), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 2.2, 420), now + duration);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const osc3 = ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc2.type = 'triangle';
+        osc3.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+        osc3.frequency.setValueAtTime(freq * 1.003, now);
+
+        const g1 = ctx.createGain(); g1.gain.value = 0.55;
+        const g2 = ctx.createGain(); g2.gain.value = 0.28;
+        const g3 = ctx.createGain(); g3.gain.value = 0.35;
+
+        osc1.connect(g1).connect(filter);
+        osc2.connect(g2).connect(filter);
+        osc3.connect(g3).connect(filter);
+
+        [osc1, osc2, osc3].forEach(o => { o.start(now); o.stop(now + duration + 0.05); });
+      } else if (timbre === 'Gitar') {
+        // Daha sıcak, yumuşak akustik gövde
+        filter.frequency.setValueAtTime(Math.min(freq * 6, 3200), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.6, 300), now + duration);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'triangle';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq, now);
+
+        const g1 = ctx.createGain(); g1.gain.value = 0.72;
+        const g2 = ctx.createGain(); g2.gain.value = 0.28;
+        osc1.connect(g1).connect(filter);
+        osc2.connect(g2).connect(filter);
+
+        [osc1, osc2].forEach(o => { o.start(now); o.stop(now + duration + 0.05); });
+      } else {
+        // Piyano
+        filter.frequency.setValueAtTime(Math.min(freq * 7, 4200), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.8, 350), now + duration);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g1 = ctx.createGain(); g1.gain.value = 0.8;
+        const g2 = ctx.createGain(); g2.gain.value = 0.2;
+        osc1.connect(g1).connect(filter);
+        osc2.connect(g2).connect(filter);
+
+        [osc1, osc2].forEach(o => { o.start(now); o.stop(now + duration + 0.05); });
+      }
+    }
+
+    // ==================== GÖRÜNÜM GEÇİŞLERİ ====================
+    function openView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function backToEarGrid() {
+      stopDrone();
+      openView('view-ear-grid');
+    }
+
+    function leaveTuner() {
+      stopTunerMic();
+      openView('view-home');
+    }
+
+    // ==================== KULAK EĞİTİMİ GRID ====================
+    function renderNotesGrid() {
+      const grid = document.getElementById('notes-grid');
+      grid.innerHTML = '';
+      NOTES_14.forEach(note => {
+        const btn = document.createElement('button');
+        btn.className = 'note-card';
+        btn.style.background = note.bg;
+        btn.style.color = note.text;
+        btn.onclick = () => selectNote(note);
+        btn.innerHTML = `
+          <div class="flex items-start justify-between w-full gap-1">
+            <span class="text-xl font-extrabold leading-tight">${note.tr}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/20 shrink-0">${note.en}</span>
+          </div>
+          <div class="flex items-center justify-between w-full mt-4">
+            <span class="text-[11px] font-bold tracking-wider opacity-90">${note.colorName}</span>
+            <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectNote(note) {
+      currentNote = note;
+      updatePlayerUI();
+      openView('view-player');
+      startDrone();
+    }
+
+    function updatePlayerUI() {
+      const freq = getFreqForOctave(currentNote, currentOctave);
+      const bg = document.getElementById('player-bg');
+      bg.style.background = currentNote.bg;
+
+      document.getElementById('player-octave-tag').textContent = `Oktav ${currentOctave}`;
+      document.getElementById('player-color-name').textContent = currentNote.colorName;
+      document.getElementById('player-note-tr').textContent = `${currentNote.tr.split(' / ')[0]}${currentOctave}`;
+      document.getElementById('player-note-en').textContent = `${currentNote.en}${currentOctave}`;
+      document.getElementById('player-freq').textContent = `${freq.toFixed(1)} Hz`;
+      document.getElementById('player-status').textContent = `Kesintisiz Akış • ${crossfadeSec.toFixed(1)} sn`;
+      document.getElementById('interval-val').textContent = `${crossfadeSec.toFixed(1)} sn`;
+
+      document.querySelectorAll('.oct-btn').forEach(btn => {
+        const oct = Number(btn.dataset.oct);
+        if (oct === currentOctave) {
+          btn.className = 'oct-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white text-slate-900';
+        } else {
+          btn.className = 'oct-btn flex-1 py-2 rounded-xl text-xs font-bold bg-white/10 text-white/85';
+        }
+      });
+    }
+
+    function cycleTimbre() {
+      timbreIndex = (timbreIndex + 1) % TIMBRES.length;
+      const name = TIMBRES[timbreIndex];
+      document.getElementById('ear-timbre-label').textContent = name;
+      document.getElementById('player-timbre-label').textContent = name;
+      if (isPlaying) {
+        playPluck(getFreqForOctave(currentNote, currentOctave), crossfadeSec + 0.6);
+      }
+    }
+
+    function setOctave(oct) {
+      currentOctave = oct;
+      updatePlayerUI();
+      if (isPlaying) {
+        restartDrone();
+      } else {
+        playPluck(getFreqForOctave(currentNote, currentOctave), 1.6);
+      }
+    }
+
+    function randomNote() {
+      let next = currentNote;
+      while (next.id === currentNote.id) {
+        next = NOTES_14[Math.floor(Math.random() * NOTES_14.length)];
+      }
+      currentNote = next;
+      updatePlayerUI();
+      if (isPlaying) {
+        restartDrone();
+      } else {
+        startDrone();
+      }
+    }
+
+    function updateInterval(val) {
+      crossfadeSec = parseFloat(val);
+      document.getElementById('interval-val').textContent = `${crossfadeSec.toFixed(1)} sn`;
+      document.getElementById('player-status').textContent = `Kesintisiz Akış • ${crossfadeSec.toFixed(1)} sn`;
+      if (isPlaying) {
+        restartDrone();
+      }
+    }
+
+    function startDrone() {
+      stopDrone();
+      isPlaying = true;
+      updatePlayBtnUI();
+      const freq = getFreqForOctave(currentNote, currentOctave);
+      playPluck(freq, crossfadeSec + 0.8);
+      droneTimer = setInterval(() => {
+        playPluck(getFreqForOctave(currentNote, currentOctave), crossfadeSec + 0.8);
+      }, crossfadeSec * 1000);
+    }
+
+    function restartDrone() {
+      if (isPlaying) startDrone();
+    }
+
+    function stopDrone() {
+      isPlaying = false;
+      if (droneTimer) {
+        clearInterval(droneTimer);
+        droneTimer = null;
+      }
+      updatePlayBtnUI();
+    }
+
+    function toggleDrone() {
+      if (isPlaying) stopDrone();
+      else startDrone();
+    }
+
+    function updatePlayBtnUI() {
+      const btn = document.getElementById('play-toggle-btn');
+      const playIcon = document.getElementById('play-icon');
+      const stopIcon = document.getElementById('stop-icon');
+      if (isPlaying) {
+        playIcon.classList.add('hidden');
+        stopIcon.classList.remove('hidden');
+        btn.classList.add('pulse-ring');
+      } else {
+        playIcon.classList.remove('hidden');
+        stopIcon.classList.add('hidden');
+        btn.classList.remove('pulse-ring');
+      }
+    }
+
+    // ==================== AKORT CİHAZI ====================
+    const INSTRUMENTS = [
+      {
+        id: 'gitar',
+        name: 'Gitar',
+        timbre: 'Gitar',
+        strings: [
+          { note: 'E2', tr: 'Mi (Kalın)', freq: 82.41 },
+          { note: 'A2', tr: 'La', freq: 110.00 },
+          { note: 'D3', tr: 'Re', freq: 146.83 },
+          { note: 'G3', tr: 'Sol', freq: 196.00 },
+          { note: 'B3', tr: 'Si', freq: 246.94 },
+          { note: 'E4', tr: 'Mi (İnce)', freq: 329.63 }
+        ]
+      },
+      {
+        id: 'ukulele',
+        name: 'Ukulele',
+        timbre: 'Gitar',
+        strings: [
+          { note: 'G4', tr: 'Sol (Üst İnce)', freq: 392.00 },
+          { note: 'C4', tr: 'Do', freq: 261.63 },
+          { note: 'E4', tr: 'Mi', freq: 329.63 },
+          { note: 'A4', tr: 'La (Alt)', freq: 440.00 }
+        ]
+      },
+      {
+        id: 'keman',
+        name: 'Keman',
+        timbre: 'Piyano',
+        strings: [
+          { note: 'G3', tr: 'Sol', freq: 196.00 },
+          { note: 'D4', tr: 'Re', freq: 293.66 },
+          { note: 'A4', tr: 'La', freq: 440.00 },
+          { note: 'E5', tr: 'Mi', freq: 659.25 }
+        ]
+      },
+      {
+        id: 'baglama',
+        name: 'Bağlama',
+        timbre: 'Bağlama',
+        strings: [
+          { note: 'D4', tr: 'Re İnce', freq: 293.66 },
+          { note: 'D3', tr: 'Re Bam', freq: 146.83 },
+          { note: 'G3', tr: 'Sol Orta', freq: 196.00 },
+          { note: 'A3', tr: 'La İnce', freq: 220.00 },
+          { note: 'A2', tr: 'La Bam', freq: 110.00 }
+        ]
+      },
+      {
+        id: 'ud',
+        name: 'Ud',
+        timbre: 'Gitar',
+        strings: [
+          { note: 'D2', tr: 'Re (Bam)', freq: 73.42 },
+          { note: 'E2', tr: 'Mi', freq: 82.41 },
+          { note: 'A2', tr: 'La', freq: 110.00 },
+          { note: 'D3', tr: 'Re', freq: 146.83 },
+          { note: 'G3', tr: 'Sol', freq: 196.00 },
+          { note: 'C4', tr: 'Do (Tiz)', freq: 261.63 }
+        ]
+      },
+      {
+        id: 'kanun',
+        name: 'Kanun',
+        timbre: 'Bağlama',
+        strings: [
+          { note: 'C3', tr: 'Do', freq: 130.81 },
+          { note: 'D3', tr: 'Re', freq: 146.83 },
+          { note: 'E3', tr: 'Mi', freq: 164.81 },
+          { note: 'F3', tr: 'Fa', freq: 174.61 },
+          { note: 'G3', tr: 'Sol', freq: 196.00 },
+          { note: 'A3', tr: 'La', freq: 220.00 },
+          { note: 'B3', tr: 'Si', freq: 246.94 },
+          { note: 'C4', tr: 'Do', freq: 261.63 },
+          { note: 'D4', tr: 'Re', freq: 293.66 }
+        ]
+      },
+      {
+        id: 'tar',
+        name: 'Tar',
+        timbre: 'Bağlama',
+        strings: [
+          { note: 'C4', tr: 'Do Alt', freq: 261.63 },
+          { note: 'G3', tr: 'Sol Orta', freq: 196.00 },
+          { note: 'C3', tr: 'Do Bam', freq: 130.81 },
+          { note: 'G4', tr: 'Sol Zir', freq: 392.00 }
+        ]
+      },
+      {
+        id: 'kemane',
+        name: 'Kemane',
+        timbre: 'Piyano',
+        strings: [
+          { note: 'D3', tr: 'Re (Kalın)', freq: 146.83 },
+          { note: 'A3', tr: 'La', freq: 220.00 },
+          { note: 'D4', tr: 'Re (İnce)', freq: 293.66 },
+          { note: 'G4', tr: 'Sol', freq: 392.00 }
+        ]
+      }
+    ];
+
+    const CHROMATIC_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const CHROMATIC_TR = ['Do', 'Do#', 'Re', 'Re#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'Si♭', 'Si'];
+
+    let activeInst = INSTRUMENTS[0];
+    let selectedString = null;
+    let micStream = null;
+    let analyser = null;
+    let micSource = null;
+    let tunerRaf = null;
+    let isListening = false;
+
+    function renderInstrumentChips() {
+      const wrap = document.getElementById('instrument-chips');
+      wrap.innerHTML = '';
+      INSTRUMENTS.forEach(inst => {
+        const btn = document.createElement('button');
+        btn.className = `inst-chip ${inst.id === activeInst.id ? 'active' : ''}`;
+        btn.textContent = inst.name;
+        btn.onclick = () => selectInstrument(inst);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectInstrument(inst) {
+      activeInst = inst;
+      selectedString = null;
+      document.getElementById('tuner-inst-name').textContent = inst.name;
+      document.getElementById('tuner-target-label').textContent = 'Otomatik';
+      renderInstrumentChips();
+      renderStringsGrid();
+    }
+
+    function getNoteColorInfo(noteWithOctave) {
+      const base = noteWithOctave.replace(/[0-9]/g, '');
+      const found = NOTES_14.find(n => n.id === base || n.en === base);
+      if (found) return found;
+      return { bg: '#334155', text: '#f8fafc' };
+    }
+
+    function getHeadstockSVG(instId) {
+      if (instId === 'baglama') {
+        return `
+          <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodBag" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9a5628"/>
+                <stop offset="50%" stop-color="#6e3a18"/>
+                <stop offset="100%" stop-color="#4a240c"/>
+              </linearGradient>
+            </defs>
+            <!-- Burguluk (Bağlama uzun sap) -->
+            <path d="M74 14 C74 8, 106 8, 106 14 L110 158 L103 226 L77 226 L70 158 Z" fill="url(#woodBag)" stroke="#f5deb3" stroke-width="2.2"/>
+            <!-- Sol burgular -->
+            <rect x="34" y="48" width="42" height="10" rx="5" fill="#2b170a" stroke="#d4a373" stroke-width="1"/>
+            <ellipse cx="32" cy="53" rx="9" ry="7" fill="#1e1108" stroke="#d4a373" stroke-width="1.2"/>
+            <rect x="34" y="102" width="42" height="10" rx="5" fill="#2b170a" stroke="#d4a373" stroke-width="1"/>
+            <ellipse cx="32" cy="107" rx="9" ry="7" fill="#1e1108" stroke="#d4a373" stroke-width="1.2"/>
+            <!-- Sağ burgu -->
+            <rect x="104" y="75" width="42" height="10" rx="5" fill="#2b170a" stroke="#d4a373" stroke-width="1"/>
+            <ellipse cx="148" cy="80" rx="9" ry="7" fill="#1e1108" stroke="#d4a373" stroke-width="1.2"/>
+            <!-- Teller (3 takım) -->
+            <line x1="82" y1="53" x2="82" y2="226" stroke="#e2e8f0" stroke-width="1.6"/>
+            <line x1="85" y1="53" x2="85" y2="226" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="90" y1="80" x2="90" y2="226" stroke="#e2e8f0" stroke-width="1.6"/>
+            <line x1="93" y1="80" x2="93" y2="226" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="98" y1="107" x2="98" y2="226" stroke="#f1f5f9" stroke-width="1.5"/>
+          </svg>
+        `;
+      }
+      if (instId === 'ukulele') {
+        return `
+          <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodUke" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c27a3e"/>
+                <stop offset="50%" stop-color="#9e5a26"/>
+                <stop offset="100%" stop-color="#7c4218"/>
+              </linearGradient>
+            </defs>
+            <path d="M56 30 Q90 12 124 30 L120 154 L108 182 L108 226 L72 226 L72 182 L60 154 Z" fill="url(#woodUke)" stroke="#fde68a" stroke-width="2.2"/>
+            <circle cx="38" cy="70" r="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+            <circle cx="38" cy="126" r="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+            <circle cx="142" cy="70" r="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+            <circle cx="142" cy="126" r="10" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+            <circle cx="72" cy="70" r="5" fill="#f3f4f6"/>
+            <circle cx="72" cy="126" r="5" fill="#f3f4f6"/>
+            <circle cx="108" cy="70" r="5" fill="#f3f4f6"/>
+            <circle cx="108" cy="126" r="5" fill="#f3f4f6"/>
+            <line x1="72" y1="70" x2="78" y2="226" stroke="#f8fafc" stroke-width="1.7"/>
+            <line x1="72" y1="126" x2="86" y2="226" stroke="#f8fafc" stroke-width="1.8"/>
+            <line x1="108" y1="70" x2="94" y2="226" stroke="#f8fafc" stroke-width="1.6"/>
+            <line x1="108" y1="126" x2="102" y2="226" stroke="#f8fafc" stroke-width="1.5"/>
+          </svg>
+        `;
+      }
+      if (instId === 'keman' || instId === 'kemane') {
+        return `
+          <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodVln" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#a8431a"/>
+                <stop offset="50%" stop-color="#7c2d12"/>
+                <stop offset="100%" stop-color="#581c0c"/>
+              </linearGradient>
+            </defs>
+            <!-- Salyangoz (Scroll) -->
+            <circle cx="90" cy="30" r="20" fill="url(#woodVln)" stroke="#fed7aa" stroke-width="2"/>
+            <circle cx="90" cy="30" r="9" fill="#451a03" stroke="#fdba74" stroke-width="1.5"/>
+            <!-- Burguluk -->
+            <path d="M72 48 L108 48 L112 162 L106 226 L74 226 L68 162 Z" fill="url(#woodVln)" stroke="#fed7aa" stroke-width="2"/>
+            <rect x="78" y="58" width="24" height="90" rx="6" fill="#1c0a04"/>
+            <!-- Burgular -->
+            <ellipse cx="42" cy="76" rx="14" ry="8" fill="#171717" stroke="#525252" stroke-width="1.5"/>
+            <ellipse cx="42" cy="126" rx="14" ry="8" fill="#171717" stroke="#525252" stroke-width="1.5"/>
+            <ellipse cx="138" cy="76" rx="14" ry="8" fill="#171717" stroke="#525252" stroke-width="1.5"/>
+            <ellipse cx="138" cy="126" rx="14" ry="8" fill="#171717" stroke="#525252" stroke-width="1.5"/>
+            <!-- 4 Tel -->
+            <line x1="80" y1="76" x2="80" y2="226" stroke="#f1f5f9" stroke-width="2.1"/>
+            <line x1="86" y1="126" x2="86" y2="226" stroke="#e2e8f0" stroke-width="1.8"/>
+            <line x1="94" y1="76" x2="94" y2="226" stroke="#e2e8f0" stroke-width="1.5"/>
+            <line x1="100" y1="126" x2="100" y2="226" stroke="#f8fafc" stroke-width="1.3"/>
+          </svg>
+        `;
+      }
+      if (instId === 'ud') {
+        return `
+          <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodUd" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8b4513"/>
+                <stop offset="55%" stop-color="#5c2c0e"/>
+                <stop offset="100%" stop-color="#3b1b07"/>
+              </linearGradient>
+            </defs>
+            <!-- Kırık Ud Burguluğu -->
+            <path d="M62 24 L118 24 L114 156 L106 226 L74 226 L66 156 Z" fill="url(#woodUd)" stroke="#f3d5b5" stroke-width="2"/>
+            <rect x="74" y="38" width="32" height="114" rx="4" fill="#231106"/>
+            <!-- Sol 3 burgu -->
+            <rect x="34" y="48" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <rect x="34" y="88" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <rect x="34" y="128" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <!-- Sağ 3 burgu -->
+            <rect x="110" y="48" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <rect x="110" y="88" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <rect x="110" y="128" width="36" height="8" rx="4" fill="#1b0d05" stroke="#d4a373"/>
+            <!-- Teller -->
+            <line x1="78" y1="52" x2="78" y2="226" stroke="#fde68a" stroke-width="1.6"/>
+            <line x1="83" y1="92" x2="83" y2="226" stroke="#fde68a" stroke-width="1.5"/>
+            <line x1="88" y1="132" x2="88" y2="226" stroke="#f8fafc" stroke-width="1.5"/>
+            <line x1="93" y1="52" x2="93" y2="226" stroke="#f8fafc" stroke-width="1.4"/>
+            <line x1="98" y1="92" x2="98" y2="226" stroke="#f8fafc" stroke-width="1.3"/>
+            <line x1="103" y1="132" x2="103" y2="226" stroke="#f8fafc" stroke-width="1.2"/>
+          </svg>
+        `;
+      }
+      if (instId === 'tar') {
+        return `
+          <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="woodTar" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#854d0e"/>
+                <stop offset="50%" stop-color="#5c3408"/>
+                <stop offset="100%" stop-color="#3b2004"/>
+              </linearGradient>
+            </defs>
+            <path d="M68 18 L112 18 L108 164 L104 226 L76 226 L72 164 Z" fill="url(#woodTar)" stroke="#fef08a" stroke-width="2"/>
+            <ellipse cx="38" cy="58" rx="14" ry="8" fill="#1c1917" stroke="#eab308" stroke-width="1.2"/>
+            <ellipse cx="38" cy="124" rx="14" ry="8" fill="#1c1917" stroke="#eab308" stroke-width="1.2"/>
+            <ellipse cx="142" cy="90" rx="14" ry="8" fill="#1c1917" stroke="#eab308" stroke-width="1.2"/>
+            <line x1="82" y1="58" x2="82" y2="226" stroke="#fef9c3" stroke-width="1.6"/>
+            <line x1="90" y1="90" x2="90" y2="226" stroke="#f8fafc" stroke-width="1.6"/>
+            <line x1="98" y1="124" x2="98" y2="226" stroke="#f8fafc" stroke-width="1.6"/>
+          </svg>
+        `;
+      }
+      // Varsayılan: Gitar Headstock (GuitarTuna tarzı)
+      return `
+        <svg viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="woodGtr" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7c3a1d"/>
+              <stop offset="48%" stop-color="#9e4d28"/>
+              <stop offset="100%" stop-color="#5e2912"/>
+            </linearGradient>
+          </defs>
+          <!-- Akustik Gitar Headstock -->
+          <path d="M52 24 C70 16, 80 12, 90 12 C100 12, 110 16, 128 24 L122 154 C112 162, 110 172, 110 186 L110 226 L70 226 L70 186 C70 172, 68 162, 58 154 Z" fill="url(#woodGtr)" stroke="#f8fafc" stroke-width="2.4"/>
+          <!-- Sol Kulakçıklar -->
+          <rect x="24" y="47" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <rect x="24" y="88" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <rect x="24" y="129" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <!-- Sağ Kulakçıklar -->
+          <rect x="124" y="47" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <rect x="124" y="88" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <rect x="124" y="129" width="32" height="14" rx="7" fill="#d1d5db" stroke="#4b5563" stroke-width="1.5"/>
+          <!-- Burgular (Direkler) -->
+          <circle cx="68" cy="54" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <circle cx="68" cy="95" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <circle cx="68" cy="136" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <circle cx="112" cy="54" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <circle cx="112" cy="95" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <circle cx="112" cy="136" r="6" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+          <!-- Truss rod kapağı -->
+          <path d="M80 226 L80 184 Q90 166 100 184 L100 226 Z" fill="#2c1208"/>
+          <circle cx="90" cy="182" r="2.2" fill="#e5e7eb"/>
+          <!-- 6 Tel -->
+          <line x1="68" y1="136" x2="76" y2="226" stroke="#e5e7eb" stroke-width="2.1"/>
+          <line x1="68" y1="95" x2="81" y2="226" stroke="#e5e7eb" stroke-width="1.9"/>
+          <line x1="68" y1="54" x2="87" y2="226" stroke="#f1f5f9" stroke-width="1.7"/>
+          <line x1="112" y1="54" x2="93" y2="226" stroke="#f1f5f9" stroke-width="1.5"/>
+          <line x1="112" y1="95" x2="99" y2="226" stroke="#f8fafc" stroke-width="1.3"/>
+          <line x1="112" y1="136" x2="104" y2="226" stroke="#f8fafc" stroke-width="1.1"/>
+        </svg>
+      `;
+    }
+
+    function createPegButton(s, isMatched = false) {
+      const isSel = selectedString && selectedString.note === s.note;
+      const colorInfo = getNoteColorInfo(s.note);
+      const btn = document.createElement('button');
+      btn.className = `peg-btn ${isSel ? 'active' : ''} ${isMatched ? 'matched' : ''}`;
+      btn.style.background = colorInfo.bg;
+      btn.style.color = colorInfo.text;
+      btn.dataset.note = s.note;
+      btn.onclick = () => {
+        if (selectedString && selectedString.note === s.note) {
+          selectedString = null;
+          document.getElementById('tuner-target-label').textContent = 'Otomatik';
+        } else {
+          selectedString = s;
+          document.getElementById('tuner-target-label').textContent = `Hedef: ${s.note} (${s.tr})`;
+        }
+        playPluck(s.freq, 1.4, activeInst.timbre);
+        renderStringsGrid();
+      };
+      btn.innerHTML = `
+        <span class="text-sm font-black leading-none">${s.note}</span>
+        <span class="text-[9px] font-bold opacity-95 mt-0.5 leading-none">${s.tr}</span>
+        <span class="text-[8px] font-mono opacity-80 mt-0.5 leading-none">${Math.round(s.freq)}Hz</span>
+      `;
+      return btn;
+    }
+
+    function renderStringsGrid() {
+      const container = document.getElementById('headstock-container');
+      container.innerHTML = '';
+
+      if (activeInst.id === 'kanun') {
+        const grid = document.createElement('div');
+        grid.className = 'kanun-grid';
+        activeInst.strings.forEach(s => {
+          const isSel = selectedString && selectedString.note === s.note;
+          const colorInfo = getNoteColorInfo(s.note);
+          const btn = document.createElement('button');
+          btn.className = `string-btn ${isSel ? 'active' : ''}`;
+          btn.style.background = colorInfo.bg;
+          btn.style.color = colorInfo.text;
+          btn.dataset.note = s.note;
+          btn.onclick = () => {
+            if (selectedString && selectedString.note === s.note) {
+              selectedString = null;
+              document.getElementById('tuner-target-label').textContent = 'Otomatik';
+            } else {
+              selectedString = s;
+              document.getElementById('tuner-target-label').textContent = `Hedef: ${s.note} (${s.tr})`;
+            }
+            playPluck(s.freq, 1.4, activeInst.timbre);
+            renderStringsGrid();
+          };
+          btn.innerHTML = `
+            <div class="text-base font-extrabold">${s.note}</div>
+            <div class="text-[11px] font-semibold opacity-90 mt-0.5">${s.tr}</div>
+            <div class="text-[10px] font-mono opacity-80 mt-0.5">${s.freq.toFixed(1)} Hz</div>
+          `;
+          grid.appendChild(btn);
+        });
+        container.appendChild(grid);
+        return;
+      }
+
+      const layout = document.createElement('div');
+      layout.className = 'headstock-layout';
+
+      const leftCol = document.createElement('div');
+      leftCol.className = 'peg-col items-end';
+
+      const center = document.createElement('div');
+      center.className = 'headstock-svg-wrap';
+      center.innerHTML = getHeadstockSVG(activeInst.id);
+
+      const rightCol = document.createElement('div');
+      rightCol.className = 'peg-col items-start';
+
+      const strings = activeInst.strings;
+      let leftStrings = [];
+      let rightStrings = [];
+
+      if (activeInst.id === 'gitar' || activeInst.id === 'ud') {
+        // GuitarTuna sırası: sol alttan üste kalın teller, sağ üstten alta ince teller
+        leftStrings = [strings[2], strings[1], strings[0]];
+        rightStrings = [strings[3], strings[4], strings[5]];
+      } else if (activeInst.id === 'baglama') {
+        // Sol: Üst La (A3/A2) ve Orta Sol (G3) | Sağ: Alt Re İnce (D4) ve Bam (D3)
+        leftStrings = [strings[3], strings[4], strings[2]];
+        rightStrings = [strings[0], strings[1]];
+      } else if (activeInst.id === 'tar') {
+        // Sol: Do Alt (C4) / Do Bam (C3) | Sağ: Sol Orta (G3) / Sol Zir (G4)
+        leftStrings = [strings[0], strings[2]];
+        rightStrings = [strings[1], strings[3]];
+      } else {
+        const half = Math.ceil(strings.length / 2);
+        leftStrings = strings.slice(0, half).reverse();
+        rightStrings = strings.slice(half);
+      }
+
+      leftStrings.forEach(s => { if (s) leftCol.appendChild(createPegButton(s)); });
+      rightStrings.forEach(s => { if (s) rightCol.appendChild(createPegButton(s)); });
+
+      layout.appendChild(leftCol);
+      layout.appendChild(center);
+      layout.appendChild(rightCol);
+      container.appendChild(layout);
+    }
+
+    async function toggleTunerMic() {
+      if (isListening) {
+        stopTunerMic();
+      } else {
+        await startTunerMic();
+      }
+    }
+
+    async function startTunerMic() {
+      try {
+        const ctx = getAudioContext();
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+        micSource = ctx.createMediaStreamSource(micStream);
+        // Yalnızca çok alt uğultu ve çok üst tıslamayı kes (sabit saf C sesini asla bastırmaz)
+        const highpass = ctx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 55;
+
+        const lowpass = ctx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 1800;
+
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        micSource.connect(highpass);
+        highpass.connect(lowpass);
+        lowpass.connect(analyser);
+
+        isListening = true;
+        document.getElementById('tuner-mic-label').textContent = 'Durdur';
+        document.getElementById('tuner-mic-btn').classList.replace('bg-emerald-500', 'bg-rose-500');
+        document.getElementById('tuner-mic-btn').classList.replace('text-slate-950', 'text-white');
+        document.getElementById('tuner-mic-dot').className = 'w-2.5 h-2.5 rounded-full bg-white animate-pulse';
+        document.getElementById('tuner-status-badge').textContent = 'Dinliyor';
+        document.getElementById('tuner-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+
+        updatePitchLoop();
+      } catch (err) {
+        document.getElementById('tuner-status-badge').textContent = 'Mikrofon izni gerekli';
+        document.getElementById('tuner-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+      }
+    }
+
+    function stopTunerMic() {
+      isListening = false;
+      if (tunerRaf) {
+        cancelAnimationFrame(tunerRaf);
+        tunerRaf = null;
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (micSource) {
+        try { micSource.disconnect(); } catch (e) {}
+        micSource = null;
+      }
+      document.getElementById('tuner-mic-label').textContent = 'Başlat';
+      document.getElementById('tuner-mic-btn').classList.replace('bg-rose-500', 'bg-emerald-500');
+      document.getElementById('tuner-mic-btn').classList.replace('text-white', 'text-slate-950');
+      document.getElementById('tuner-mic-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-950/60';
+      document.getElementById('tuner-status-badge').textContent = 'Bekliyor';
+      document.getElementById('tuner-status-badge').className = 'px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+    }
+
+    // Yumuşatma & gürültü engelleme değişkenleri
+    let freqHistory = [];
+    let smoothedFreq = null;
+    let smoothedCents = 0;
+    let lastValidPitchTime = 0;
+    let lastNoteKey = '';
+    let noteHoldCount = 0;
+    let lastSampleCheckTime = 0;
+
+    // Tam pencere normalize otokorelasyon (saf C/drone seslerini ve akustik telleri net yakalar)
+    function autoCorrelate(buffer, sampleRate) {
+      const size = buffer.length;
+      let rms = 0;
+      for (let i = 0; i < size; i++) {
+        rms += buffer[i] * buffer[i];
+      }
+      rms = Math.sqrt(rms / size);
+      // Daha hassas eşik: kısık telefon/hoparlör seslerini de algılar
+      if (rms < 0.008) return -1;
+
+      const minLag = Math.floor(sampleRate / 1200);
+      const maxLag = Math.floor(sampleRate / 60);
+      if (maxLag >= size / 2) return -1;
+
+      let bestOffset = -1;
+      let bestCorr = 0;
+
+      // Normalize çapraz korelasyon (saf sinüs ve zengin armoniklerde kararlı)
+      const windowSize = Math.floor(size / 2);
+      for (let lag = minLag; lag <= maxLag; lag++) {
+        let num = 0;
+        let den1 = 0;
+        let den2 = 0;
+        for (let i = 0; i < windowSize; i += 2) {
+          const a = buffer[i];
+          const b = buffer[i + lag];
+          num += a * b;
+          den1 += a * a;
+          den2 += b * b;
+        }
+        const denom = Math.sqrt(den1 * den2);
+        const corr = denom > 0 ? num / denom : 0;
+        if (corr > bestCorr) {
+          bestCorr = corr;
+          bestOffset = lag;
+        }
+      }
+
+      if (bestCorr < 0.55 || bestOffset <= minLag || bestOffset >= maxLag) return -1;
+
+      // Komşu değerlerle parabolik hassaslaştırma
+      function getCorrAt(lag) {
+        let num = 0, den1 = 0, den2 = 0;
+        for (let i = 0; i < windowSize; i += 2) {
+          const a = buffer[i];
+          const b = buffer[i + lag];
+          num += a * b;
+          den1 += a * a;
+          den2 += b * b;
+        }
+        const d = Math.sqrt(den1 * den2);
+        return d > 0 ? num / d : 0;
+      }
+
+      const x1 = getCorrAt(bestOffset - 1);
+      const x2 = bestCorr;
+      const x3 = getCorrAt(bestOffset + 1);
+      const a = (x1 + x3 - 2 * x2) / 2;
+      const b = (x3 - x1) / 2;
+      const refinedLag = a ? bestOffset - b / (2 * a) : bestOffset;
+
+      const freq = sampleRate / refinedLag;
+      if (freq < 60 || freq > 1200) return -1;
+      return freq;
+    }
+
+    function getMedian(arr) {
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    }
+
+    function updatePitchLoop() {
+      if (!isListening || !analyser) return;
+
+      const now = performance.now();
+      // Okuma sıklığını biraz yavaşlat (~60ms) ki ekran titremeden yumuşak aksın
+      if (now - lastSampleCheckTime >= 55) {
+        lastSampleCheckTime = now;
+        const buf = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(buf);
+        const rawFreq = autoCorrelate(buf, audioCtx.sampleRate);
+
+        if (rawFreq > 0) {
+          lastValidPitchTime = now;
+          freqHistory.push(rawFreq);
+          if (freqHistory.length > 7) freqHistory.shift();
+
+          // Medyan filtre ile ani sıçramaları yok et
+          const medFreq = getMedian(freqHistory);
+
+          // Üstel hareketli ortalama (EMA) ile yumuşak geçiş
+          if (smoothedFreq === null || Math.abs(medFreq - smoothedFreq) / smoothedFreq > 0.08) {
+            smoothedFreq = medFreq;
+          } else {
+            smoothedFreq = smoothedFreq * 0.78 + medFreq * 0.22;
+          }
+
+          let targetNote = '';
+          let targetTr = '';
+          let cents = 0;
+
+          if (selectedString) {
+            targetNote = selectedString.note;
+            targetTr = selectedString.tr;
+            cents = 1200 * Math.log2(smoothedFreq / selectedString.freq);
+          } else {
+            const noteNum = 12 * (Math.log(smoothedFreq / 440) / Math.log(2));
+            const midi = Math.round(noteNum) + 69;
+            const noteIndex = ((midi % 12) + 12) % 12;
+            const octave = Math.floor(midi / 12) - 1;
+            const refFreq = 440 * Math.pow(2, (midi - 69) / 12);
+            const candidateKey = `${CHROMATIC_EN[noteIndex]}${octave}`;
+
+            // Nota değişmeden önce kısa kararlılık bekle (GuitarTuna hissi)
+            if (candidateKey === lastNoteKey) {
+              noteHoldCount++;
+            } else {
+              lastNoteKey = candidateKey;
+              noteHoldCount = 1;
+            }
+            if (noteHoldCount < 2 && document.getElementById('tuner-detected-note').textContent !== '—') {
+              tunerRaf = requestAnimationFrame(updatePitchLoop);
+              return;
+            }
+
+            targetNote = candidateKey;
+            targetTr = CHROMATIC_TR[noteIndex];
+            cents = 1200 * Math.log2(smoothedFreq / refFreq);
+          }
+
+          smoothedCents = smoothedCents * 0.65 + cents * 0.35;
+          const displayCents = Math.round(smoothedCents);
+          const clamped = Math.max(-50, Math.min(50, smoothedCents));
+          const pct = 50 + clamped;
+
+          document.getElementById('tuner-detected-note').textContent = targetNote;
+          document.getElementById('tuner-detected-tr').textContent = targetTr;
+          document.getElementById('tuner-freq').textContent = `${smoothedFreq.toFixed(1)} Hz`;
+          document.getElementById('tuner-cents').textContent = `${displayCents > 0 ? '+' : ''}${displayCents} cent`;
+          document.getElementById('tuner-needle').style.left = `${pct}%`;
+
+          // Eşleşen burgu butonunu yeşil vurgula
+          document.querySelectorAll('#headstock-container button[data-note]').forEach(btn => {
+            const matches = btn.dataset.note === targetNote && Math.abs(displayCents) <= 7;
+            btn.classList.toggle('matched', matches);
+          });
+
+          const badge = document.getElementById('tuner-status-badge');
+          if (Math.abs(displayCents) <= 5) {
+            badge.textContent = 'Tam Akortlu ✓';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200';
+          } else if (displayCents < -5) {
+            badge.textContent = 'Pes (Sık)';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200';
+          } else {
+            badge.textContent = 'Tiz (Gevşet)';
+            badge.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200';
+          }
+        } else if (now - lastValidPitchTime > 700) {
+          // Sessizlikte geçmişi temizle
+          freqHistory = [];
+          smoothedFreq = null;
+          noteHoldCount = 0;
+        }
+      }
+
+      tunerRaf = requestAnimationFrame(updatePitchLoop);
+    }
+
+    // Başlat
+    renderNotesGrid();
+    renderInstrumentChips();
+    renderStringsGrid();
+  </script>
+</body>
+</html>
