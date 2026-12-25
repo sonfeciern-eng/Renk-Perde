@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Perde & Renk" />
+  <title>Perde &amp; Renk — Türk Müziği Kulak Eğitimi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      background-color: #0F172A;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth view transitions */
+    .view-screen {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    /* Glass surfaces that adapt to light or dark note backgrounds */
+    .glass-on-dark {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    .glass-on-light {
+      background: rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+    }
+
+    /* Pulsing concentric acoustic rings synced to note strikes */
+    .acoustic-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes ringExpand {
+      0% {
+        transform: scale(0.86);
+        opacity: 0.55;
+      }
+      100% {
+        transform: scale(1.42);
+        opacity: 0;
+      }
+    }
+
+    .ring-pulse-1 {
+      animation: ringExpand var(--pulse-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ring-pulse-2 {
+      animation: ringExpand var(--pulse-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+
+    /* iOS Alarm-Style Drum Wheel Picker (1.5 sn - 2.5 sn) */
+    .wheel-picker-wrap {
+      position: relative;
+      height: 96px;
+      width: 152px;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    .wheel-picker-wrap:active {
+      cursor: grabbing;
+    }
+
+    .wheel-lens {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 32px;
+      transform: translateY(-50%);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .wheel-scroll {
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 32px 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 28%, black 72%, transparent 100%);
+    }
+
+    .wheel-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-item {
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+      opacity: 0.36;
+      transform: scale(0.84);
+      user-select: none;
+    }
+
+    .wheel-item.active {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .wheel-item.near {
+      opacity: 0.65;
+      transform: scale(0.93);
+    }
+
+    /* Note card hover/active feel */
+    .note-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .note-card:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-50 select-none">
+
+  <!-- ================= HOME VIEW (14 NOTES GRID) ================= -->
+  <main id="home-view" class="view-screen min-h-screen w-full max-w-lg mx-auto px-4 pb-10" style="padding-top: calc(var(--safe-top) + 12px); padding-bottom: calc(var(--safe-bottom) + 28px);">
+    <header class="mb-5 flex items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">Perde &amp; Renk</h1>
+        <p class="text-xs sm:text-sm font-medium text-slate-400 mt-0.5">Türk Müziği Kulak Eğitimi (14 Perde)</p>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-bold text-slate-200 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="home-inst-label">Bağlama</span>
+      </div>
+    </header>
+
+    <!-- 2-Column Responsive Grid of 14 Color-Coded Notes -->
+    <section id="notes-grid" class="grid grid-cols-2 gap-3" aria-label="14 Perde Listesi"></section>
+  </main>
+
+  <!-- ================= PLAYER VIEW (FULL-SCREEN NOTE COLOR) ================= -->
+  <section id="player-view" class="view-screen fixed inset-0 z-50 hidden flex-col justify-between w-full h-full overflow-y-auto px-4" style="padding-top: calc(var(--safe-top) + 10px); padding-bottom: calc(var(--safe-bottom) + 18px);">
+
+    <!-- Top Navigation Bar -->
+    <div class="w-full max-w-md mx-auto flex items-center justify-between gap-2">
+      <button id="btn-back" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold transition active:scale-95 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>Perdeler</span>
+      </button>
+
+      <div id="octave-badge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase">
+        Oktav 3
+      </div>
+    </div>
+
+    <!-- Center Acoustic Halo & Note Readout -->
+    <div class="relative flex flex-col items-center justify-center my-auto py-5 w-full max-w-md mx-auto">
+      <div class="relative flex items-center justify-center w-52 h-52 sm:w-60 sm:h-60">
+        <div id="ring-1" class="acoustic-ring"></div>
+        <div id="ring-2" class="acoustic-ring"></div>
+
+        <!-- Tap Center Circle to Play / Pause -->
+        <button id="note-core-circle" type="button" class="relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center text-center shadow-2xl px-3 cursor-pointer transition active:scale-95">
+          <span id="detail-color-name" class="text-[11px] font-bold uppercase tracking-widest opacity-80 mb-1">Turuncu</span>
+          <div id="detail-note-title" class="text-4xl sm:text-5xl font-black tracking-tight leading-none">Do3</div>
+          <div id="detail-intl-sub" class="text-xs font-bold opacity-80 mt-1">C3</div>
+          <div id="detail-freq-pill" class="text-xs font-extrabold mt-2 px-3 py-1 rounded-full">130.8 Hz</div>
+        </button>
+      </div>
+
+      <!-- Continuous Flow Status Pill -->
+      <div id="status-pill" class="mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-current"></span>
+        <span id="status-text">Kesintisiz Akış • 1.5 sn</span>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Container -->
+    <div class="w-full max-w-md mx-auto space-y-3 pb-1">
+
+      <!-- Octave Segmented Control (2, 3, 4, Rastgele) -->
+      <div id="octave-tabs" class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl">
+        <button data-mode="2" type="button" class="mode-btn py-2.5 rounded-xl text-sm font-extrabold transition active:scale-95 cursor-pointer">C2</button>
+        <button data-mode="3" type="button" class="mode-btn py-2.5 rounded-xl text-sm font-extrabold transition active:scale-95 cursor-pointer">C3</button>
+        <button data-mode="4" type="button" class="mode-btn py-2.5 rounded-xl text-sm font-extrabold transition active:scale-95 cursor-pointer">C4</button>
+        <button data-mode="random" type="button" class="mode-btn flex items-center justify-center gap-1 py-2.5 rounded-xl text-xs font-extrabold transition active:scale-95 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+          </svg>
+          <span>Rastgele</span>
+        </button>
+      </div>
+
+      <!-- Wheel Picker (1.5 - 2.5 sn) + Play/Pause Button -->
+      <div class="flex items-center justify-between gap-3 px-1">
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider opacity-75 pl-1">Geçiş Süresi (Kaydır)</span>
+          <div id="wheel-picker-wrap" class="wheel-picker-wrap">
+            <div id="wheel-lens" class="wheel-lens"></div>
+            <div id="wheel-scroll" class="wheel-scroll" role="listbox" aria-label="Geçiş Süresi Seçici"></div>
+          </div>
+        </div>
+
+        <button id="btn-play-pause" type="button" class="w-16 h-16 rounded-full flex items-center justify-center shadow-xl transition active:scale-90 shrink-0 cursor-pointer" aria-label="Oynat veya Duraklat">
+          <svg id="play-pause-icon" class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="6" y="5" width="4.5" height="14" rx="1.5" />
+            <rect x="13.5" y="5" width="4.5" height="14" rx="1.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Instrument Selector (Bağlama, Gitar, Piyano) -->
+      <div id="instrument-bar" class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl">
+        <button data-inst="baglama" type="button" class="inst-btn flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-xs font-extrabold transition active:scale-95 cursor-pointer">
+          <!-- Bağlama SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 5l-7.5 7.5M16.5 4.5l3 3M9.5 14.5c-2.2-1.2-5 0.5-5.5 3 0.5 2.5 3.3 4.2 5.5 3 2.2-1.2 2.2-4.8 0-6z" />
+          </svg>
+          <span>Bağlama</span>
+        </button>
+
+        <button data-inst="gitar" type="button" class="inst-btn flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-xs font-extrabold transition active:scale-95 cursor-pointer">
+          <!-- Gitar SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 5.5L13 11m3.5-7l3 3M11.5 10.5c-1.8-.8-3.8.2-4.5 2-.5 1.3-.1 2.4-.8 3.2-1.2 1.4-1.5 3.4-.1 4.8 1.4 1.4 3.4 1.1 4.8-.1.8-.7 1.9-.3 3.2-.8 1.8-.7 2.8-2.7 2-4.5" />
+            <circle cx="9.5" cy="14.5" r="1" fill="currentColor" />
+          </svg>
+          <span>Gitar</span>
+        </button>
+
+        <button data-inst="piyano" type="button" class="inst-btn flex flex-col items-center justify-center gap-1 py-2.5 rounded-xl text-xs font-extrabold transition active:scale-95 cursor-pointer">
+          <!-- Piyano SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path stroke-linecap="round" d="M8 5v8m4-8v8m4-8v8M8 13v6m4-6v6m4-6v6" />
+          </svg>
+          <span>Piyano</span>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. 14-NOTE TURKISH MUSIC & BAĞLAMA PALETTE (53-TET KOMA PRECISION)
+       * Base reference: A4 = 440 Hz, C4 = 261.625565 Hz
+       * Cents are measured relative to C of the same octave.
+       * - Fa#3 Koma: 29/53 octave ≈ 656.60 cents (clearly between F# 600 and G 700)
+       * - Sib2 Koma: 46.6/53 octave ≈ 1055.09 cents (2 komas below B 1100, between Bb 1000 and B 1100)
+       * ===================================================================== */
+      const NOTES = [
+        { id: 'c',    tr: 'Do',          west: 'C',   color: '#F97316', colorName: 'Turuncu',       cents: 0,      darkText: false },
+        { id: 'cs',   tr: 'Do♯ / Re♭',   west: 'C♯',  color: '#1D4ED8', colorName: 'Kobalt Mavi',   cents: 100,    darkText: false },
+        { id: 'd',    tr: 'Re',          west: 'D',   color: '#EAB308', colorName: 'Altın Sarısı',  cents: 200,    darkText: true  },
+        { id: 'ds',   tr: 'Re♯ / Mi♭',   west: 'D♯',  color: '#D946EF', colorName: 'Fuşya',         cents: 300,    darkText: false },
+        { id: 'e',    tr: 'Mi',          west: 'E',   color: '#15803D', colorName: 'Orman Yeşili',  cents: 400,    darkText: false },
+        { id: 'f',    tr: 'Fa',          west: 'F',   color: '#B91C1C', colorName: 'Kızıl Kırmızı', cents: 500,    darkText: false },
+        { id: 'fs',   tr: 'Fa♯ / Sol♭',  west: 'F♯',  color: '#06B6D4', colorName: 'Turkuaz',       cents: 600,    darkText: true  },
+        { id: 'fs3',  tr: 'Fa♯3 Koma',   west: 'F♯3', color: '#92400E', colorName: 'Toprak Kahve',  cents: 656.60, darkText: false },
+        { id: 'g',    tr: 'Sol',         west: 'G',   color: '#7C3AED', colorName: 'Kraliyet Moru', cents: 700,    darkText: false },
+        { id: 'gs',   tr: 'Sol♯ / La♭',  west: 'G♯',  color: '#84CC16', colorName: 'Limon Yeşili',  cents: 800,    darkText: true  },
+        { id: 'a',    tr: 'La',          west: 'A',   color: '#881337', colorName: 'Koyu Bordo',    cents: 900,    darkText: false },
+        { id: 'bb',   tr: 'Si♭',         west: 'B♭',  color: '#94A3B8', colorName: 'Gümüş Gri',     cents: 1000,   darkText: true  },
+        { id: 'bb2',  tr: 'Si♭2 Koma',   west: 'B♭2', color: '#FB7185', colorName: 'Mercan Pembe',  cents: 1055.09,darkText: true  },
+        { id: 'b',    tr: 'Si',          west: 'B',   color: '#1E293B', colorName: 'Antrasit',      cents: 1100,   darkText: false }
+      ];
+
+      const C4_FREQ = 261.6255653;
+
+      function getFrequency(note, octave) {
+        const totalCentsFromC4 = (octave - 4) * 1200 + note.cents;
+        return C4_FREQ * Math.pow(2, totalCentsFromC4 / 1200);
+      }
+
+      /* =====================================================================
+       * 2. APPLICATION STATE
+       * ===================================================================== */
+      const state = {
+        selectedNote: null,
+        mode: '3',            // '2' | '3' | '4' | 'random'
+        activeOctave: 3,
+        instrument: 'baglama',// 'baglama' | 'gitar' | 'piyano'
+        intervalMs: 1500,     // 1500..2500 ms (1.5 sn - 2.5 sn)
+        isPlaying: false,
+        loopTimer: null
+      };
+
+      const INST_LABELS = {
+        baglama: 'Bağlama',
+        gitar: 'Gitar',
+        piyano: 'Piyano'
+      };
+
+      /* =====================================================================
+       * 3. WEB AUDIO API ENGINE (iOS SAFARI COMPATIBLE)
+       * ===================================================================== */
+      let audioCtx = null;
+      let masterComp = null;
+      let masterGain = null;
+      let dryBus = null;
+      let wetBus = null;
+      let reverbNode = null;
+      const activeVoices = new Set();
+      const ksBufferCache = new Map();
+
+      function createWarmRoomImpulse(ctx, seconds, decay) {
+        const sr = ctx.sampleRate;
+        const length = Math.floor(sr * seconds);
+        const impulse = ctx.createBuffer(2, length, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          let lp = 0;
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay);
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.72 + white * 0.28;
+            data[i] = lp * env;
+          }
+        }
+        return impulse;
+      }
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterComp = audioCtx.createDynamicsCompressor();
+          masterComp.threshold.setValueAtTime(-14, audioCtx.currentTime);
+          masterComp.knee.setValueAtTime(18, audioCtx.currentTime);
+          masterComp.ratio.setValueAtTime(3.2, audioCtx.currentTime);
+          masterComp.attack.setValueAtTime(0.006, audioCtx.currentTime);
+          masterComp.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(1.15, audioCtx.currentTime);
+
+          dryBus = audioCtx.createGain();
+          dryBus.gain.setValueAtTime(0.86, audioCtx.currentTime);
+
+          wetBus = audioCtx.createGain();
+          wetBus.gain.setValueAtTime(0.32, audioCtx.currentTime);
+
+          reverbNode = audioCtx.createConvolver();
+          reverbNode.buffer = createWarmRoomImpulse(audioCtx, 1.85, 2.7);
+
+          dryBus.connect(masterComp);
+          wetBus.connect(reverbNode);
+          reverbNode.connect(masterComp);
+          masterComp.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+      }
+
+      function registerPolyphonicVoice(gainNode, stopFn, durationSec) {
+        const voice = { gainNode: gainNode, stopFn: stopFn, timer: null };
+        activeVoices.add(voice);
+        voice.timer = setTimeout(function () {
+          try { stopFn(); } catch (_) {}
+          activeVoices.delete(voice);
+        }, (durationSec + 0.35) * 1000);
+      }
+
+      function stopAllActiveSounds() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        activeVoices.forEach(function (voice) {
+          if (voice.timer) clearTimeout(voice.timer);
+          try {
+            voice.gainNode.gain.cancelScheduledValues(now);
+            voice.gainNode.gain.setValueAtTime(Math.max(0.0001, voice.gainNode.gain.value), now);
+            voice.gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          } catch (_) {}
+          setTimeout(function () {
+            try { voice.stopFn(); } catch (_) {}
+          }, 210);
+        });
+        activeVoices.clear();
+      }
+
+      function computeDynamicDamping(freq, targetSec, minDamp, maxDamp) {
+        const cycles = Math.max(20, freq * targetSec);
+        const raw = Math.pow(0.015, 1 / cycles);
+        return Math.max(minDamp, Math.min(maxDamp, raw));
+      }
+
+      /**
+       * Karplus-Strong Plucked String Buffer Generator with Pluck-Position Comb Filter
+       * Dynamically sized for seamless overlap crossfades with soft 6ms fade-in & 0.8s cosine fade-out.
+       */
+      function generateKarplusStrongBuffer(ctx, freq, durationSec, options) {
+        const sr = ctx.sampleRate;
+        const totalSamples = Math.ceil(sr * (durationSec + 0.2));
+        const buffer = ctx.createBuffer(1, totalSamples, sr);
+        const out = buffer.getChannelData(0);
+
+        const periodFloat = sr / freq;
+        const period = Math.max(2, Math.floor(periodFloat));
+        const frac = periodFloat - period;
+
+        const rawExcite = new Float32Array(period);
+        if (options.style === 'baglama') {
+          // Flexible tezene excitation: smooth band-shaped noise
+          let lp = 0;
+          let hpPrev = 0;
+          for (let i = 0; i < period; i++) {
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.55 + white * 0.45;
+            const shaped = lp - 0.32 * hpPrev;
+            hpPrev = lp;
+            const win = Math.sin((Math.PI * i) / period);
+            rawExcite[i] = shaped * (0.45 + 0.55 * win);
+          }
+        } else {
+          // Warm acoustic guitar finger pluck
+          let lp = 0;
+          for (let i = 0; i < period; i++) {
+            const white = Math.random() * 2 - 1;
+            lp = lp * 0.72 + white * 0.28;
+            const tri = i < period * 0.28
+              ? (i / (period * 0.28))
+              : (1 - (i - period * 0.28) / (period * 0.72));
+            rawExcite[i] = lp * 0.52 + (tri * 2 - 1) * 0.36;
+          }
+        }
+
+        // Pluck-position comb filter (~1/5.5 for Bağlama, ~1/4 for Gitar)
+        const pluckRatio = options.pluckRatio || (options.style === 'baglama' ? 0.18 : 0.25);
+        const pluckDelay = Math.max(1, Math.min(period - 1, Math.floor(period * pluckRatio)));
+        const ring = new Float32Array(period);
+        for (let i = 0; i < period; i++) {
+          const delayed = i >= pluckDelay ? rawExcite[i - pluckDelay] : 0;
+          ring[i] = rawExcite[i] - 0.85 * delayed;
+        }
+
+        const damping = options.damping;
+        const blend = options.lowpassBlend;
+        let idx = 0;
+        let prevSample = ring[period - 1];
+
+        for (let i = 0; i < totalSamples; i++) {
+          const current = ring[idx];
+          const nextIdx = (idx + 1) % period;
+          const next = ring[nextIdx];
+
+          out[i] = current * (1 - frac) + next * frac;
+
+          // Two-point averaging filter weighted toward current sample
+          const filtered = damping * ((1 - blend) * current + blend * prevSample);
+          prevSample = current;
+          ring[idx] = filtered;
+          idx = nextIdx;
+        }
+
+        // Normalize and apply soft 6ms fade-in + smooth 0.8s cosine fade-out
+        let peak = 0;
+        for (let i = 0; i < totalSamples; i++) {
+          const a = Math.abs(out[i]);
+          if (a > peak) peak = a;
+        }
+        const norm = peak > 0.001 ? 0.85 / peak : 1;
+        const fadeInSamples = Math.max(1, Math.floor(sr * 0.006));
+        const fadeOutSamples = Math.min(totalSamples, Math.floor(sr * 0.8));
+
+        for (let i = 0; i < totalSamples; i++) {
+          let env = 1;
+          if (i < fadeInSamples) {
+            env = i / fadeInSamples;
+          } else if (i > totalSamples - fadeOutSamples) {
+            const p = (i - (totalSamples - fadeOutSamples)) / fadeOutSamples;
+            env = 0.5 * (1 + Math.cos(Math.PI * p));
+          }
+          out[i] *= norm * env;
+        }
+
+        return buffer;
+      }
+
+      function getCachedKSBuffer(key, freq, durationSec, options) {
+        if (ksBufferCache.has(key)) return ksBufferCache.get(key);
+        if (ksBufferCache.size > 90) ksBufferCache.clear();
+        const buf = generateKarplusStrongBuffer(audioCtx, freq, durationSec, options);
+        ksBufferCache.set(key, buf);
+        return buf;
+      }
+
+      /**
+       * 3A. NATURAL ACOUSTIC BAĞLAMA (SEAMLESS SUSTAIN & CROSSFADE)
+       */
+      function strikeBaglama(freq, voiceDur) {
+        const now = audioCtx.currentTime;
+        const dur = voiceDur;
+        const durKey = dur.toFixed(1);
+
+        const f1 = freq;
+        const f2 = freq * Math.pow(2, 1.1 / 1200);
+        const fBam = freq * 0.5;
+
+        // Dynamic per-period decay so the string rings warmly past the next onset
+        const targetT60 = dur * 1.15;
+        const mainDamp = Math.min(0.9996, Math.max(0.996, Math.pow(0.01, 1 / (freq * targetT60))));
+        const bamDamp = Math.min(0.9996, Math.max(0.996, Math.pow(0.01, 1 / (fBam * targetT60))));
+
+        const buf1 = getCachedKSBuffer('bagA_' + f1.toFixed(2) + '_' + durKey, f1, dur, {
+          style: 'baglama', damping: mainDamp, lowpassBlend: 0.35, pluckRatio: 0.18
+        });
+        const buf2 = getCachedKSBuffer('bagB_' + f2.toFixed(2) + '_' + durKey, f2, dur, {
+          style: 'baglama', damping: mainDamp, lowpassBlend: 0.35, pluckRatio: 0.185
+        });
+        const bufBam = getCachedKSBuffer('bagBam_' + fBam.toFixed(2) + '_' + durKey, fBam, dur, {
+          style: 'gitar', damping: bamDamp, lowpassBlend: 0.55, pluckRatio: 0.25
+        });
+
+        const s1 = audioCtx.createBufferSource(); s1.buffer = buf1;
+        const s2 = audioCtx.createBufferSource(); s2.buffer = buf2;
+        const sBam = audioCtx.createBufferSource(); sBam.buffer = bufBam;
+
+        const g1 = audioCtx.createGain(); g1.gain.setValueAtTime(0.58, now);
+        const g2 = audioCtx.createGain(); g2.gain.setValueAtTime(0.54, now);
+
+        const bamLP = audioCtx.createBiquadFilter();
+        bamLP.type = 'lowpass';
+        bamLP.frequency.setValueAtTime(420, now);
+        bamLP.Q.setValueAtTime(0.7, now);
+        const gBam = audioCtx.createGain();
+        gBam.gain.setValueAtTime(0.12, now);
+
+        // Dut Teknesi Acoustic Formant EQ
+        const eq165 = audioCtx.createBiquadFilter();
+        eq165.type = 'peaking'; eq165.frequency.setValueAtTime(165, now); eq165.Q.setValueAtTime(1.4, now); eq165.gain.setValueAtTime(3.2, now);
+
+        const eq330 = audioCtx.createBiquadFilter();
+        eq330.type = 'peaking'; eq330.frequency.setValueAtTime(330, now); eq330.Q.setValueAtTime(1.4, now); eq330.gain.setValueAtTime(3.8, now);
+
+        const eq780 = audioCtx.createBiquadFilter();
+        eq780.type = 'peaking'; eq780.frequency.setValueAtTime(780, now); eq780.Q.setValueAtTime(1.7, now); eq780.gain.setValueAtTime(4.2, now);
+
+        const eq1650 = audioCtx.createBiquadFilter();
+        eq1650.type = 'peaking'; eq1650.frequency.setValueAtTime(1650, now); eq1650.Q.setValueAtTime(1.9, now); eq1650.gain.setValueAtTime(3.4, now);
+
+        const woodLP = audioCtx.createBiquadFilter();
+        woodLP.type = 'lowpass'; woodLP.frequency.setValueAtTime(4200, now); woodLP.Q.setValueAtTime(0.7, now);
+
+        // Smooth overlapping envelope that never cuts off early
+        const voiceOut = audioCtx.createGain();
+        voiceOut.gain.setValueAtTime(0.0001, now);
+        voiceOut.gain.linearRampToValueAtTime(1.04, now + 0.006);
+        voiceOut.gain.exponentialRampToValueAtTime(0.56, now + dur * 0.55);
+        voiceOut.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.12);
+
+        s1.connect(g1); g1.connect(eq165);
+        s2.connect(g2); g2.connect(eq165);
+        sBam.connect(bamLP); bamLP.connect(gBam); gBam.connect(eq165);
+
+        eq165.connect(eq330);
+        eq330.connect(eq780);
+        eq780.connect(eq1650);
+        eq1650.connect(woodLP);
+        woodLP.connect(voiceOut);
+        voiceOut.connect(dryBus);
+        voiceOut.connect(wetBus);
+
+        s1.start(now);
+        s2.start(now + 0.006);
+        sBam.start(now + 0.008);
+
+        registerPolyphonicVoice(voiceOut, function () {
+          s1.stop(); s2.stop(); sBam.stop();
+        }, dur + 0.15);
+      }
+
+      /**
+       * 3B. WARM ACOUSTIC GUITAR
+       */
+      function strikeGitar(freq, voiceDur) {
+        const now = audioCtx.currentTime;
+        const dur = voiceDur;
+        const durKey = dur.toFixed(1);
+
+        const targetT60 = dur * 1.15;
+        const damp = Math.min(0.9996, Math.max(0.996, Math.pow(0.01, 1 / (freq * targetT60))));
+        const buf = getCachedKSBuffer('git_' + freq.toFixed(2) + '_' + durKey, freq, dur, {
+          style: 'gitar', damping: damp, lowpassBlend: 0.55, pluckRatio: 0.25
+        });
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const body110 = audioCtx.createBiquadFilter();
+        body110.type = 'peaking'; body110.frequency.setValueAtTime(110, now); body110.Q.setValueAtTime(1.4, now); body110.gain.setValueAtTime(5.0, now);
+
+        const body230 = audioCtx.createBiquadFilter();
+        body230.type = 'peaking'; body230.frequency.setValueAtTime(230, now); body230.Q.setValueAtTime(1.3, now); body230.gain.setValueAtTime(4.0, now);
+
+        const body520 = audioCtx.createBiquadFilter();
+        body520.type = 'peaking'; body520.frequency.setValueAtTime(520, now); body520.Q.setValueAtTime(1.2, now); body520.gain.setValueAtTime(2.6, now);
+
+        const warmLP = audioCtx.createBiquadFilter();
+        warmLP.type = 'lowpass'; warmLP.frequency.setValueAtTime(3400, now); warmLP.Q.setValueAtTime(0.7, now);
+
+        const voiceOut = audioCtx.createGain();
+        voiceOut.gain.setValueAtTime(0.0001, now);
+        voiceOut.gain.linearRampToValueAtTime(1.15, now + 0.010);
+        voiceOut.gain.exponentialRampToValueAtTime(0.55, now + dur * 0.55);
+        voiceOut.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.12);
+
+        src.connect(body110);
+        body110.connect(body230);
+        body230.connect(body520);
+        body520.connect(warmLP);
+        warmLP.connect(voiceOut);
+        voiceOut.connect(dryBus);
+        voiceOut.connect(wetBus);
+
+        src.start(now);
+
+        registerPolyphonicVoice(voiceOut, function () {
+          src.stop();
+        }, dur + 0.15);
+      }
+
+      /**
+       * 3C. LOUD & RICH GRAND PIANO (SEAMLESS SUSTAIN-PEDAL CROSSFADE)
+       */
+      function strikePiyano(freq, voiceDur) {
+        const now = audioCtx.currentTime;
+        const dur = voiceDur;
+        const B = 0.00038;
+
+        // Smooth 8ms attack -> 0.45s decay to rich singing sustain (~58%) -> slow overlap fade
+        const voiceOut = audioCtx.createGain();
+        voiceOut.gain.setValueAtTime(0.0001, now);
+        voiceOut.gain.linearRampToValueAtTime(2.65, now + 0.008);
+        voiceOut.gain.exponentialRampToValueAtTime(1.54, now + 0.45);
+        voiceOut.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        const dynFilter = audioCtx.createBiquadFilter();
+        dynFilter.type = 'lowpass';
+        dynFilter.frequency.setValueAtTime(Math.min(7600, freq * 18), now);
+        dynFilter.frequency.exponentialRampToValueAtTime(Math.max(1200, freq * 2.8), now + 0.55);
+        dynFilter.Q.setValueAtTime(0.72, now);
+
+        dynFilter.connect(voiceOut);
+        voiceOut.connect(dryBus);
+        voiceOut.connect(wetBus);
+
+        const oscs = [];
+
+        // Felt-hammer attack transient
+        const noiseLen = Math.floor(audioCtx.sampleRate * 0.028);
+        const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+        const nData = noiseBuf.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) {
+          nData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / noiseLen, 2.4);
+        }
+        const hammerNoise = audioCtx.createBufferSource();
+        hammerNoise.buffer = noiseBuf;
+        const hammerBP = audioCtx.createBiquadFilter();
+        hammerBP.type = 'bandpass';
+        hammerBP.frequency.setValueAtTime(Math.min(2800, Math.max(900, freq * 4.2)), now);
+        hammerBP.Q.setValueAtTime(1.2, now);
+        const hammerGain = audioCtx.createGain();
+        hammerGain.gain.setValueAtTime(1.05, now);
+        hammerNoise.connect(hammerBP);
+        hammerBP.connect(hammerGain);
+        hammerGain.connect(voiceOut);
+        hammerNoise.start(now);
+
+        // 3-string unison (-1.0, 0, +1.0 cents) + 1st to 6th harmonics
+        const partialAmps = [1.0, 0.62, 0.42, 0.28, 0.18, 0.11];
+        const unisonCents = [-1.0, 0, 1.0];
+
+        partialAmps.forEach(function (amp, idx) {
+          const n = idx + 1;
+          const partialFreq = n * freq * Math.sqrt(1 + B * n * n);
+          if (partialFreq > audioCtx.sampleRate * 0.44) return;
+
+          // Keep fundamental and warm partials singing all the way through voiceDur
+          const partialDur = n <= 2 ? dur + 0.12 : Math.max(dur * 0.55, dur / Math.pow(n, 0.32));
+
+          unisonCents.forEach(function (cents) {
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(partialFreq * Math.pow(2, cents / 1200), now);
+
+            const pGain = audioCtx.createGain();
+            const scaledAmp = (amp / unisonCents.length) * 0.88;
+            pGain.gain.setValueAtTime(scaledAmp, now);
+            pGain.gain.exponentialRampToValueAtTime(0.0001, now + partialDur);
+
+            osc.connect(pGain);
+            pGain.connect(dynFilter);
+            osc.start(now);
+            osc.stop(now + dur + 0.15);
+            oscs.push(osc);
+          });
+        });
+
+        registerPolyphonicVoice(voiceOut, function () {
+          try { hammerNoise.stop(); } catch (_) {}
+          oscs.forEach(function (o) {
+            try { o.stop(); } catch (_) {}
+          });
+        }, dur + 0.15);
+      }
+
+      function strikeInstrument(note, octave) {
+        ensureAudioContext();
+        const intervalSec = state.intervalMs / 1000;
+        const voiceDur = intervalSec * 1.9 + 1.2;
+        const freq = getFrequency(note, octave);
+
+        if (state.instrument === 'baglama') {
+          strikeBaglama(freq, voiceDur);
+        } else if (state.instrument === 'gitar') {
+          strikeGitar(freq, voiceDur);
+        } else {
+          strikePiyano(freq, voiceDur);
+        }
+      }
+
+      /* =====================================================================
+       * 4. DOM REFERENCES & PLAYBACK LOOP
+       * ===================================================================== */
+      const homeView = document.getElementById('home-view');
+      const playerView = document.getElementById('player-view');
+      const notesGrid = document.getElementById('notes-grid');
+      const homeInstLabel = document.getElementById('home-inst-label');
+
+      const btnBack = document.getElementById('btn-back');
+      const octaveBadge = document.getElementById('octave-badge');
+      const ring1 = document.getElementById('ring-1');
+      const ring2 = document.getElementById('ring-2');
+      const noteCoreCircle = document.getElementById('note-core-circle');
+      const detailColorName = document.getElementById('detail-color-name');
+      const detailNoteTitle = document.getElementById('detail-note-title');
+      const detailIntlSub = document.getElementById('detail-intl-sub');
+      const detailFreqPill = document.getElementById('detail-freq-pill');
+      const statusPill = document.getElementById('status-pill');
+      const statusText = document.getElementById('status-text');
+
+      const octaveTabs = document.getElementById('octave-tabs');
+      const modeButtons = document.querySelectorAll('.mode-btn');
+      const wheelPickerWrap = document.getElementById('wheel-picker-wrap');
+      const wheelLens = document.getElementById('wheel-lens');
+      const wheelScroll = document.getElementById('wheel-scroll');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      const instrumentBar = document.getElementById('instrument-bar');
+      const instButtons = document.querySelectorAll('.inst-btn');
+
+      function triggerRingPulse() {
+        const durSec = (state.intervalMs / 1000).toFixed(2) + 's';
+        ring1.style.setProperty('--pulse-dur', durSec);
+        ring2.style.setProperty('--pulse-dur', durSec);
+
+        ring1.classList.remove('ring-pulse-1');
+        ring2.classList.remove('ring-pulse-2');
+        void ring1.offsetWidth; // Force reflow
+        ring1.classList.add('ring-pulse-1');
+        ring2.classList.add('ring-pulse-2');
+      }
+
+      function pickNextOctave() {
+        if (state.mode !== 'random') {
+          return Number(state.mode);
+        }
+        const choices = [2, 3, 4];
+        return choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      function scheduleNextStrike() {
+        if (!state.isPlaying || !state.selectedNote) return;
+
+        state.activeOctave = pickNextOctave();
+        updatePlayerReadout();
+        strikeInstrument(state.selectedNote, state.activeOctave);
+        triggerRingPulse();
+
+        state.loopTimer = setTimeout(scheduleNextStrike, state.intervalMs);
+      }
+
+      function startLoop() {
+        if (state.loopTimer) {
+          clearTimeout(state.loopTimer);
+          state.loopTimer = null;
+        }
+        state.isPlaying = true;
+        updatePlayPauseUI();
+        scheduleNextStrike();
+      }
+
+      function pauseLoop() {
+        state.isPlaying = false;
+        if (state.loopTimer) {
+          clearTimeout(state.loopTimer);
+          state.loopTimer = null;
+        }
+        stopAllActiveSounds();
+        updatePlayPauseUI();
+      }
+
+      /* =====================================================================
+       * 5. UI RENDERING & THEME ADAPTATION
+       * ===================================================================== */
+      function renderHomeGrid() {
+        notesGrid.innerHTML = '';
+        NOTES.forEach(function (note) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'note-card relative flex flex-col justify-between text-left p-4 rounded-2xl shadow-lg min-h-[106px] cursor-pointer';
+          card.style.backgroundColor = note.color;
+          card.style.color = note.darkText ? '#0F172A' : '#FFFFFF';
+
+          const badgeBg = note.darkText ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.20)';
+
+          card.innerHTML =
+            '<div class="flex items-start justify-between gap-2 w-full">' +
+              '<span class="text-lg font-black tracking-tight leading-tight">' + note.tr + '</span>' +
+              '<span class="text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0" style="background:' + badgeBg + '">' + note.west + '</span>' +
+            '</div>' +
+            '<div class="mt-4 flex items-center justify-between w-full">' +
+              '<span class="text-[11px] font-bold uppercase tracking-wider opacity-80">' + note.colorName + '</span>' +
+              '<svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">' +
+                '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />' +
+              '</svg>' +
+            '</div>';
+
+          card.addEventListener('click', function () {
+            openNoteDetail(note);
+          });
+          notesGrid.appendChild(card);
+        });
+      }
+
+      function updatePlayPauseUI() {
+        if (state.isPlaying) {
+          playPauseIcon.innerHTML =
+            '<rect x="6" y="5" width="4.5" height="14" rx="1.5" />' +
+            '<rect x="13.5" y="5" width="4.5" height="14" rx="1.5" />';
+          statusText.textContent = 'Kesintisiz Akış • ' + (state.intervalMs / 1000).toFixed(1) + ' sn';
+        } else {
+          playPauseIcon.innerHTML =
+            '<path d="M8 5.14v13.72a1 1 0 001.52.85l10.6-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z" />';
+          statusText.textContent = 'Duraklatıldı';
+        }
+      }
+
+      function updatePlayerReadout() {
+        const note = state.selectedNote;
+        if (!note) return;
+
+        const freq = getFrequency(note, state.activeOctave);
+        detailNoteTitle.textContent = note.tr.split(' / ')[0] + state.activeOctave;
+        detailIntlSub.textContent = note.west + state.activeOctave;
+        detailFreqPill.textContent = freq.toFixed(1) + ' Hz';
+        octaveBadge.textContent = state.mode === 'random'
+          ? 'Rastgele • Oktav ' + state.activeOctave
+          : 'Oktav ' + state.activeOctave;
+      }
+
+      function applyPlayerTheme() {
+        const note = state.selectedNote;
+        if (!note) return;
+
+        const darkText = note.darkText;
+        const glassCls = darkText ? 'glass-on-light' : 'glass-on-dark';
+        const solidBg = darkText ? '#0F172A' : '#FFFFFF';
+        const solidFg = darkText ? '#FFFFFF' : '#0F172A';
+
+        playerView.style.backgroundColor = note.color;
+        playerView.style.color = darkText ? '#0F172A' : '#FFFFFF';
+
+        btnBack.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-bold transition active:scale-95 cursor-pointer ' + glassCls;
+        octaveBadge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide uppercase ' + glassCls;
+
+        detailColorName.textContent = note.colorName;
+        noteCoreCircle.className = 'relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center text-center shadow-2xl px-3 cursor-pointer transition active:scale-95 ' + glassCls;
+        detailFreqPill.className = 'text-xs font-extrabold mt-2 px-3 py-1 rounded-full ' + glassCls;
+        statusPill.className = 'mt-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide ' + glassCls;
+
+        // Octave Tabs
+        octaveTabs.className = 'grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl ' + glassCls;
+        modeButtons.forEach(function (btn) {
+          const m = btn.dataset.mode;
+          if (m !== 'random') {
+            btn.textContent = note.west + m;
+          }
+          if (m === state.mode) {
+            btn.style.backgroundColor = solidBg;
+            btn.style.color = solidFg;
+            btn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.16)';
+          } else {
+            btn.style.backgroundColor = 'transparent';
+            btn.style.color = 'inherit';
+            btn.style.boxShadow = 'none';
+          }
+        });
+
+        // Wheel Picker Theme
+        wheelPickerWrap.className = 'wheel-picker-wrap ' + glassCls;
+        wheelLens.style.backgroundColor = darkText ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.22)';
+        wheelLens.style.borderTop = darkText ? '1px solid rgba(15, 23, 42, 0.20)' : '1px solid rgba(255, 255, 255, 0.35)';
+        wheelLens.style.borderBottom = darkText ? '1px solid rgba(15, 23, 42, 0.20)' : '1px solid rgba(255, 255, 255, 0.35)';
+
+        // Play/Pause Button
+        btnPlayPause.style.backgroundColor = solidBg;
+        btnPlayPause.style.color = solidFg;
+
+        // Instrument Selector
+        instrumentBar.className = 'grid grid-cols-3 gap-2 p-1.5 rounded-2xl ' + glassCls;
+        instButtons.forEach(function (btn) {
+          if (btn.dataset.inst === state.instrument) {
+            btn.style.backgroundColor = solidBg;
+            btn.style.color = solidFg;
+            btn.style.boxShadow = '0 4px 12px rgba(0,0,0,0.16)';
+          } else {
+            btn.style.backgroundColor = 'transparent';
+            btn.style.color = 'inherit';
+            btn.style.boxShadow = 'none';
+          }
+        });
+      }
+
+      function openNoteDetail(note) {
+        ensureAudioContext();
+        state.selectedNote = note;
+        if (state.mode !== 'random') {
+          state.activeOctave = Number(state.mode);
+        }
+
+        applyPlayerTheme();
+        updatePlayerReadout();
+
+        playerView.classList.remove('hidden');
+        playerView.classList.add('flex');
+        homeView.classList.add('hidden');
+
+        startLoop();
+      }
+
+      function closeNoteDetail() {
+        pauseLoop();
+        playerView.classList.add('hidden');
+        playerView.classList.remove('flex');
+        homeView.classList.remove('hidden');
+        homeInstLabel.textContent = INST_LABELS[state.instrument];
+      }
+
+      /* =====================================================================
+       * 6. iOS ALARM-STYLE DRUM WHEEL PICKER (1.5 sn - 2.5 sn)
+       * ===================================================================== */
+      const WHEEL_VALUES_MS = [1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500];
+      const WHEEL_ITEM_H = 32;
+      let wheelItems = [];
+      let wheelDebounce = null;
+
+      function initWheelPicker() {
+        wheelScroll.innerHTML = '';
+        wheelItems = WHEEL_VALUES_MS.map(function (ms, idx) {
+          const el = document.createElement('div');
+          el.className = 'wheel-item';
+          el.dataset.ms = String(ms);
+          el.textContent = (ms / 1000).toFixed(1) + ' sn';
+          el.addEventListener('click', function () {
+            wheelScroll.scrollTo({ top: idx * WHEEL_ITEM_H, behavior: 'smooth' });
+          });
+          wheelScroll.appendChild(el);
+          return el;
+        });
+
+        function updateWheelVisuals() {
+          const rawIdx = wheelScroll.scrollTop / WHEEL_ITEM_H;
+          const nearestIdx = Math.max(0, Math.min(WHEEL_VALUES_MS.length - 1, Math.round(rawIdx)));
+
+          wheelItems.forEach(function (el, i) {
+            const dist = Math.abs(i - nearestIdx);
+            el.classList.toggle('active', dist === 0);
+            el.classList.toggle('near', dist === 1);
+          });
+
+          const newMs = WHEEL_VALUES_MS[nearestIdx];
+          if (newMs !== state.intervalMs) {
+            state.intervalMs = newMs;
+            if (state.isPlaying) {
+              statusText.textContent = 'Kesintisiz Akış • ' + (state.intervalMs / 1000).toFixed(1) + ' sn';
+            }
+          }
+        }
+
+        wheelScroll.addEventListener('scroll', function () {
+          updateWheelVisuals();
+          if (wheelDebounce) clearTimeout(wheelDebounce);
+          wheelDebounce = setTimeout(updateWheelVisuals, 80);
+        }, { passive: true });
+
+        // Mouse drag support for desktop testing
+        let isDragging = false;
+        let startY = 0;
+        let startScrollTop = 0;
+
+        wheelScroll.addEventListener('mousedown', function (e) {
+          isDragging = true;
+          startY = e.clientY;
+          startScrollTop = wheelScroll.scrollTop;
+          e.preventDefault();
+        });
+
+        window.addEventListener('mousemove', function (e) {
+          if (!isDragging) return;
+          wheelScroll.scrollTop = startScrollTop - (e.clientY - startY);
+        });
+
+        window.addEventListener('mouseup', function () {
+          if (!isDragging) return;
+          isDragging = false;
+          const nearestIdx = Math.max(0, Math.min(WHEEL_VALUES_MS.length - 1, Math.round(wheelScroll.scrollTop / WHEEL_ITEM_H)));
+          wheelScroll.scrollTo({ top: nearestIdx * WHEEL_ITEM_H, behavior: 'smooth' });
+        });
+
+        const initIdx = Math.max(0, WHEEL_VALUES_MS.indexOf(state.intervalMs));
+        wheelScroll.scrollTop = initIdx * WHEEL_ITEM_H;
+        updateWheelVisuals();
+      }
+
+      /* =====================================================================
+       * 7. EVENT LISTENERS & INITIALIZATION
+       * ===================================================================== */
+      btnBack.addEventListener('click', closeNoteDetail);
+
+      function togglePlayPause() {
+        if (state.isPlaying) {
+          pauseLoop();
+        } else {
+          startLoop();
+        }
+      }
+
+      btnPlayPause.addEventListener('click', togglePlayPause);
+      noteCoreCircle.addEventListener('click', togglePlayPause);
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mode = btn.dataset.mode;
+          if (state.mode !== 'random') {
+            state.activeOctave = Number(state.mode);
+          }
+          applyPlayerTheme();
+          stopAllActiveSounds();
+          startLoop();
+        });
+      });
+
+      instButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.instrument = btn.dataset.inst;
+          homeInstLabel.textContent = INST_LABELS[state.instrument];
+          applyPlayerTheme();
+          stopAllActiveSounds();
+          startLoop();
+        });
+      });
+
+      initWheelPicker();
+      renderHomeGrid();
+    })();
+  </script>
+</body>
+</html>
